@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaya Belajarku - Asesmen Diagnostik Siswa</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chart.js DataLabels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            gold: '#f59e0b',
+                            navy: '#0f172a',
+                            purple: '#4c1d95',
+                        }
+                    },
+                    animation: {
+                        'float-bounce': 'floatBounce 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        floatBounce: {
+                            '0%, 100%': { transform: 'translateY(0) rotate(-12deg)' },
+                            '50%': { transform: 'translateY(-10px) rotate(-6deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #090d16 0%, #1e1b4b 50%, #311042 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-card-light {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .option-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .option-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(168, 85, 247, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .option-card.selected {
+            background: rgba(168, 85, 247, 0.2);
+            border-color: #a855f7;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
+        }
+
+        /* Print Styling */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .glass-card, .glass-card-light {
+                background: white !important;
+                border: 1px solid #ddd !important;
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+                color: black !important;
+            }
+            .text-white, .text-purple-200, .text-slate-300 {
+                color: #1e293b !important;
+            }
+            .chart-container {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-100 font-sans flex flex-col justify-between min-h-screen">
+
+    <!-- HEADER / BRANDING -->
+    <header class="py-6 px-4 text-center relative z-10 no-print">
+        <div class="inline-flex items-center justify-center gap-2">
+            <div class="relative">
+                <i class="fa-solid fa-graduation-cap text-amber-400 text-3xl sm:text-4xl absolute -top-4 -left-3 animate-float-bounce drop-shadow-[0_0_10px_rgba(245,158,11,0.5)]"></i>
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-amber-300 via-purple-300 to-indigo-200 bg-clip-text text-transparent">
+                    Gaya Belajarku
+                </h1>
+            </div>
+        </div>
+        <p class="text-xs sm:text-sm text-purple-200/80 mt-2 font-medium tracking-wide">
+            Aplikasi Asesmen Diagnostik Siswa &bull; Kurikulum Merdeka
+        </p>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="container mx-auto px-4 max-w-4xl mb-12 flex-grow">
+
+        <!-- ==================== HALAMAN BERANDA ==================== -->
+        <section id="page-home" class="glass-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+            <div class="max-w-xl mx-auto space-y-6">
+                <div class="p-4 bg-purple-500/10 rounded-2xl border border-purple-500/20 inline-block mb-2">
+                    <i class="fa-solid fa-clipboard-check text-4xl text-purple-400"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white">Selamat Datang di Asesmen Diagnostik</h2>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                    Instruksi: Tes ini terdiri dari <strong>30 butir pertanyaan</strong> yang mencakup Latar Belakang Diri, Tes Gaya Belajar (VAK), dan Minat Kemahiran Bahasa Indonesia. Jawablah sesuai dengan kondisi yang paling menggambarkan dirimu!
+                </p>
+
+                <form id="form-biodata" onsubmit="startAssessment(event)" class="space-y-4 text-left pt-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-purple-300 mb-2">Nama Lengkap Siswa</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="input-nama" required placeholder="Masukkan nama lengkapmu..." class="w-full pl-11 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-purple-500 text-white placeholder-slate-500 text-sm transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-purple-300 mb-2">Tingkat / Kelas SMA</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-school absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <select id="input-kelas" required class="w-full pl-11 pr-4 py-3 bg-slate-900 border border-white/10 rounded-xl focus:outline-none focus:border-purple-500 text-white text-sm transition appearance-none">
+                                <option value="" disabled selected>Pilih Tingkat Kelas...</option>
+                                <option value="X (Sepuluh)">Kelas X (Sepuluh) SMA</option>
+                                <option value="XI (Sebelas)">Kelas XI (Sebelas) SMA</option>
+                                <option value="XII (Dua Belas)">Kelas XII (Dua Belas) SMA</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-4 bg-gradient-to-r from-amber-500 via-purple-600 to-indigo-600 hover:opacity-90 text-white font-bold rounded-xl shadow-lg shadow-purple-900/40 transition flex items-center justify-center gap-2 text-base mt-6">
+                        <span>Mulai Asesmen</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==================== HALAMAN KUESIONER ==================== -->
+        <section id="page-quiz" class="hidden glass-card rounded-3xl p-6 sm:p-10 relative">
+            <!-- Progress & Badge -->
+            <div class="mb-6 space-y-3">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <span id="quiz-badge" class="px-3 py-1 bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-full text-xs font-semibold tracking-wide">
+                        Bab I: Latar Belakang Siswa
+                    </span>
+                    <span id="quiz-number-text" class="text-xs font-bold text-slate-400">
+                        Soal 1 dari 30
+                    </span>
+                </div>
+                <div class="w-full bg-white/5 rounded-full h-2.5 overflow-hidden p-0.5 border border-white/10">
+                    <div id="quiz-progress-bar" class="bg-gradient-to-r from-amber-400 via-purple-500 to-indigo-500 h-full rounded-full transition-all duration-300" style="width: 3.33%"></div>
+                </div>
+            </div>
+
+            <!-- Pertanyaan -->
+            <div class="min-h-[120px] mb-6">
+                <h3 id="quiz-question-text" class="text-lg sm:text-xl font-bold text-white leading-relaxed">
+                    Memuat pertanyaan...
+                </h3>
+            </div>
+
+            <!-- Opsi Jawaban -->
+            <div id="quiz-options-container" class="space-y-3 mb-8">
+                <!-- Template Opsi Diisi oleh JS -->
+            </div>
+
+            <!-- Navigasi -->
+            <div class="flex justify-between items-center pt-4 border-t border-white/10">
+                <button id="btn-prev" onclick="navigateQuiz(-1)" class="px-5 py-2.5 bg-white/5 hover:bg-white/10 text-slate-300 text-sm font-semibold rounded-xl border border-white/10 transition disabled:opacity-30 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-chevron-left mr-2"></i> Sebelumnya
+                </button>
+                <button id="btn-next" onclick="navigateQuiz(1)" disabled class="px-6 py-2.5 bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold rounded-xl shadow-lg shadow-purple-900/30 transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2">
+                    <span>Selanjutnya</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== HALAMAN LAPORAN / HASIL ==================== -->
+        <section id="page-report" class="hidden space-y-8">
+            <!-- Header Rapor -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 text-center sm:text-left flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div>
+                    <span class="px-3 py-1 bg-amber-400/20 text-amber-300 border border-amber-400/30 rounded-full text-xs font-semibold tracking-wide">
+                        Laporan Resmi Diagnostik
+                    </span>
+                    <h2 id="report-student-name" class="text-2xl sm:text-3xl font-extrabold text-white mt-2">Nama Siswa</h2>
+                    <p id="report-student-class" class="text-sm text-purple-200">Kelas: -</p>
+                </div>
+                <div class="flex gap-3 no-print">
+                    <button onclick="window.print()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl transition flex items-center gap-2 shadow-lg shadow-amber-500/20">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Cetak / PDF</span>
+                    </button>
+                    <button onclick="restartAssessment()" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-sm rounded-xl border border-white/10 transition flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Tes Ulang</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BAB I: LATAR BELAKANG SISWA -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="border-b border-white/10 pb-4">
+                    <h3 class="text-xl font-bold text-amber-400 flex items-center gap-2">
+                        <i class="fa-solid fa-users"></i> Bab I: Profil Latar Belakang Siswa
+                    </h3>
+                    <p class="text-xs text-slate-300 mt-1">Mengukur kesiapan indikator Ekonomi, Sosial, dan Budaya siswa.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <!-- Chart Bab I -->
+                    <div class="chart-container relative h-64 bg-slate-900/50 p-4 rounded-2xl border border-white/5">
+                        <canvas id="chart-bab1"></canvas>
+                    </div>
+
+                    <!-- Interpretasi Bab I -->
+                    <div class="space-y-4 text-sm">
+                        <div class="p-3.5 bg-white/5 rounded-xl border border-white/10">
+                            <span class="text-xs font-semibold text-purple-300 block">1. Indikator Ekonomi</span>
+                            <div id="interp-ekonomi" class="font-bold text-white mt-0.5">-</div>
+                            <p id="desc-ekonomi" class="text-xs text-slate-300 mt-1">-</p>
+                        </div>
+                        <div class="p-3.5 bg-white/5 rounded-xl border border-white/10">
+                            <span class="text-xs font-semibold text-purple-300 block">2. Indikator Sosial</span>
+                            <div id="interp-sosial" class="font-bold text-white mt-0.5">-</div>
+                            <p id="desc-sosial" class="text-xs text-slate-300 mt-1">-</p>
+                        </div>
+                        <div class="p-3.5 bg-white/5 rounded-xl border border-white/10">
+                            <span class="text-xs font-semibold text-purple-300 block">3. Indikator Budaya</span>
+                            <div id="interp-budaya" class="font-bold text-white mt-0.5">-</div>
+                            <p id="desc-budaya" class="text-xs text-slate-300 mt-1">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BAB II: GAYA BELAJAR ALAMI (VAK) -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="border-b border-white/10 pb-4">
+                    <h3 class="text-xl font-bold text-purple-400 flex items-center gap-2">
+                        <i class="fa-solid fa-brain"></i> Bab II: Tes Gaya Belajar Alami (VAK)
+                    </h3>
+                    <p class="text-xs text-slate-300 mt-1">Pemetaan gaya belajar dominan Visual, Auditori, dan Kinestetik.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <!-- Chart Bab II -->
+                    <div class="chart-container relative h-64 bg-slate-900/50 p-4 rounded-2xl border border-white/5 flex items-center justify-center">
+                        <canvas id="chart-bab2"></canvas>
+                    </div>
+
+                    <!-- Rekomendasi Bab II -->
+                    <div class="p-5 bg-purple-500/10 border border-purple-500/20 rounded-2xl space-y-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-purple-300">Gaya Belajar Dominan</span>
+                        <h4 id="vak-dominant-title" class="text-2xl font-extrabold text-amber-300">-</h4>
+                        <p id="vak-strategy-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BAB III: MINAT KEMAHIRAN BAHASA INDONESIA -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="border-b border-white/10 pb-4">
+                    <h3 class="text-xl font-bold text-indigo-400 flex items-center gap-2">
+                        <i class="fa-solid fa-book-open"></i> Bab III: Minat Kemahiran Berbahasa Indonesia
+                    </h3>
+                    <p class="text-xs text-slate-300 mt-1">Kecenderungan minat pada 4 pilar kemahiran berbahasa.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <!-- Chart Bab III -->
+                    <div class="chart-container relative h-64 bg-slate-900/50 p-4 rounded-2xl border border-white/5 flex items-center justify-center">
+                        <canvas id="chart-bab3"></canvas>
+                    </div>
+
+                    <!-- Rekomendasi Bab III -->
+                    <div class="p-5 bg-indigo-500/10 border border-indigo-500/20 rounded-2xl space-y-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Kemahiran Berbahasa Favorit</span>
+                        <h4 id="bahasa-dominant-title" class="text-2xl font-extrabold text-indigo-200">-</h4>
+                        <p id="bahasa-recommendation-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed">-</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER RESMI -->
+    <footer class="py-6 border-t border-white/10 text-center text-xs text-slate-400 relative z-10">
+        <p>Kontributor Resmi: <strong>PPG Calon Guru Universitas Muhammadiyah Jember 2026</strong></p>
+    </footer>
+
+    <!-- SCRIPT LOGIKA APLIKASI -->
+    <script>
+        // Register Plugin Chart.js DataLabels secara global
+        Chart.register(ChartDataLabels);
+
+        // DATA SOAL (30 BUTIR)
+        const questionsData = [
+            // BAB I: INDIKATOR EKONOMI (1-4)
+            { bab: "Bab I: Latar Belakang Diri", category: "Ekonomi", q: "1. Ketersediaan perangkat belajar elektronik (Laptop/HP) di rumah untuk keperluan sekolah:", options: [{t:"A. Memiliki laptop/HP pribadi yang sangat memadai", v:3}, {t:"B. Menggunakan HP/Laptop bergantian dengan keluarga", v:2}, {t:"C. Tidak memiliki perangkat pribadi/sangat terbatas", v:1}] },
+            { bab: "Bab I: Latar Belakang Diri", category: "Ekonomi", q: "2. Akses jaringan internet untuk belajar di rumah:", options: [{t:"A. Memiliki WiFi kuota unlimited yang stabil", v:3}, {t:"B. Mengandalkan kuota seluler biasa", v:2}, {t:"C. Sangat sulit sinyal / jarang membeli kuota", v:1}] },
+            { bab: "Bab I: Latar Belakang Diri", category: "Ekonomi", q: "3. Fasilitas ruang atau tempat belajar pribadi di rumah:", options: [{t:"A. Memiliki meja & kamar belajar khusus yang tenang", v:3}, {t:"B. Belajar di ruang keluarga / bergabung dengan anggota lain", v:2}, {t:"C. Tidak memiliki tempat belajar yang layak/pasti", v:1}] },
+            { bab: "Bab I: Latar Belakang Diri", category: "Ekonomi", q: "4. Pemenuhan kebutuhan buku cetak dan alat tulis sekolah:", options: [{t:"A. Sangat terpenuhi dan selalu lengkap", v:3}, {t:"B. Cukup terpenuhi secara standar", v:2}, {t:"C. Sering terkendala/kurang memadai", v:1}] },
+
+            // BAB I: INDIKATOR SOSIAL (5-7)
+            { bab: "Bab I: Latar Belakang Diri", category: "Sosial", q: "5. Hubungan interaksi dan kerja sama dengan teman sebaya di sekolah:", options: [{t:"A. Sangat aktif, memiliki banyak teman dekat, dan suka berdiskusi", v:3}, {t:"B. Cukup terbuka dan berinteraksi bila diperlukan", v:2}, {t:"C. Cenderung tertutup dan lebih suka sendiri/individualis", v:1}] },
+            { bab: "Bab I: Latar Belakang Diri", category: "Sosial", q: "6. Komunikasi dan keterbukaan dengan keluarga mengenai masalah sekolah:", options: [{t:"A. Selalu berdiskusi terbuka dengan orang tua/keluarga", v:3}, {t:"B. Kadang-kadang bercerita jika ditanya", v:2}, {t:"C. Jarang/tidak pernah berkomunikasi mengenai sekolah", v:1}] },
+            { bab: "Bab I: Latar Belakang Diri", category: "Sosial", q: "7. Pendampingan orang tua/wali saat belajar di rumah:", options: [{t:"A. Orang tua selalu siap mendampingi atau memfasilitasi", v:3}, {t:"B. Orang tua mendukung meski tidak mendampingi langsung", v:2}, {t:"C. Belajar mandiri sepenuhnya tanpa perhatian orang tua", v:1}] },
+
+            // BAB I: INDIKATOR BUDAYA (8-10)
+            { bab: "Bab I: Latar Belakang Diri", category: "Budaya", q: "8. Keikutsertaan dalam kegiatan adat/budaya di lingkungan sekitar:", options: [{t:"A. Sangat aktif berpartisipasi dalam tradisi budaya lokal", v:3}, {t:"B. Pernah terlibat sesekali", v:2}, {t:"C. Tidak pernah terlibat sama sekali", v:1}] },
+            { bab: "Bab I: Latar Belakang Diri", category: "Budaya", q: "9. Penggunaan bahasa daerah dalam interaksi sehari-hari di rumah:", options: [{t:"A. Sangat lancar dan sering menggunakan bahasa daerah", v:3}, {t:"B. Paham bahasa daerah namun jarang menggunakannya", v:2}, {t:"C. Tidak bisa/tidak pernah menggunakan bahasa daerah", v:1}] },
+            { bab: "Bab I: Latar Belakang Diri", category: "Budaya", q: "10. Sikap dan toleransi terhadap norma/kebiasaan lokal sekitar:", options: [{t:"A. Sangat menjunjung tinggi nilai budaya dan aturan lokal", v:3}, {t:"B. Menghargai dan mengikuti seperlunya", v:2}, {t:"C. Kurang peduli dengan aturan/budaya setempat", v:1}] },
+
+            // BAB II: GAYA BELAJAR VAK (11-20)
+            { bab: "Bab II: Gaya Belajar (VAK)", category: "VAK", q: "11. Cara yang paling cepat membuatmu memahami pelajaran baru adalah:", options: [{t:"A. Melihat gambar, grafik, diagram, atau demonstrasi visual", type:"V"}, {t:"B. Mendengarkan penjelasan guru atau diskusi kelompok", type:"A"}, {t:"C. Langsung mencoba/praktik dan menyentuh alat peraga", type:"K"}] },
+            { bab: "Bab II: Gaya Belajar (VAK)", category: "VAK", q: "12. Saat guru menjelaskan di depan kelas, kamu biasanya:", options: [{t:"A. Memperhatikan catatan, slide PPT, atau ekspresi guru", type:"V"}, {t:"B. Mendengarkan dengan cermat setiap kata yang diucapkan", type:"A"}, {t:"C. Suka mencorat-coret kertas atau menggerakkan anggota tubuh", type:"K"}] },
+            { bab: "Bab II: Gaya Belajar (VAK)", category: "VAK", q: "13. Saat waktu luang di sekolah, kamu lebih menyukai kegiatan:", options: [{t:"A. Membaca komik, buku bergambar, atau melihat konten visual", type:"V"}, {t:"B. Mendengarkan musik atau mengobrol dengan teman", type:"A"}, {t:"C. Berolahraga, berjalan-jalan, atau aktivitas fisik lainnya", type:"K"}] },
+            { bab: "Bab II: Gaya Belajar (VAK)", category: "VAK", q: "14. Hambatan terbesar saat kamu berkonsentrasi belajar adalah:", options: [{t:"A. Tampilan ruang kelas yang berantakan atau suasana yang gelap", type:"V"}, {t:"B. Suara bising atau kegaduhan di sekitar tempat belajar", type:"A"}, {t:"C. Harus duduk diam terlalu lama tanpa boleh bergerak", type:"K"}] },
+            { bab: "Bab II: Gaya Belajar (VAK)", category: "VAK", q: "15. Saat diminta menghafal informasi, kamu cenderung:", options: [{t:"A. Bayangkan tulisan atau letak catatan di buku", type:"V"}, {t:"B. Mengucapkan kata-kata secara berulang dengan bersuara", type:"A"}, {t:"C. Menulis ulang berulang kali atau berjalan bolak-balik", type:"K"}] },
+            { bab: "Bab II: Gaya Belajar (VAK)", category: "VAK", q: "16. Petunjuk jalan yang paling mudah kamu pahami adalah:", options: [{t:"A. Peta visual atau denah gambar lokasi", type:"V"}, {t:"B. Instruksi lisan (misal: 'jalan lurus lalu belok kiri')", type:"A"}, {t:"C. Menelusuri langsung rutenya secara fisik", type:"K"}] },
+            { bab: "Bab II: Gaya Belajar (VAK)", category: "VAK", q: "17. Saat membaca buku teks pelajaran, hal yang pertama menarik perhatianmu:", options: [{t:"A. Ilustrasi, tata letak warna, dan gambar pendukung", type:"V"}, {t:"B. Dialog antar tokoh atau alur penjelasan lisan", type:"A"}, {t:"C. Panjang halaman dan keinginan untuk segera selesai/bergerak", type:"K"}] },
+            { bab: "Bab II: Gaya Belajar (VAK)", category: "VAK", q: "18. Saat harus memecahkan masalah atau tugas sekolah, kamu lebih suka:", options: [{t:"A. Menganalisis diagram, struktur, atau pola visual", type:"V"}, {t:"B. Mengobrol dan mendiskusikan solusinya bersama teman", type:"A"}, {t:"C. Melakukan eksperimen langsung hingga menemukan jawaban", type:"K"}] },
+            { bab: "Bab II: Gaya Belajar (VAK)", category: "VAK", q: "19. Ciri khas caramu berbicara dengan orang lain adalah:", options: [{t:"A. Berbicara cepat dan sering menggunakan istilah visual", type:"V"}, {t:"B. Berbicara dengan intonasi teratur dan artikulasi jelas", type:"A"}, {t:"C. Berbicara lambat sambil banyak menggunakan bahasa tubuh/gestur", type:"K"}] },
+            { bab: "Bab II: Gaya Belajar (VAK)", category: "VAK", q: "20. Gaya mengajar guru yang paling kamu sukai adalah:", options: [{t:"A. Menggunakan slide presentasi berwarna, video, dan infografis", type:"V"}, {t:"B. Pandai bercerita, ceramah interaktif, dan berdiskusi", type:"A"}, {t:"C. Banyak mengajak simulasi, permainan role-play, dan praktikum", type:"K"}] },
+
+            // BAB III: MINAT BAHASA INDONESIA (21-30)
+            { bab: "Bab III: Minat Kemahiran Berbahasa", category: "Bahasa", q: "21. Dalam pelajaran Bahasa Indonesia, kegiatan yang paling membuatmu tertarik adalah:", options: [{t:"A. Mendengarkan pembacaan puisi, podcast, atau drama radio", type:"Menyimak"}, {t:"B. Berpidato, berdebat, atau bercerita di depan kelas", type:"Berbicara"}, {t:"C. Membaca novel, artikel cerpen, atau karya sastra", type:"Membaca"}, {t:"D. Menulis esai, cerpen, opini, atau naskah drama", type:"Menulis"}] },
+            { bab: "Bab III: Minat Kemahiran Berbahasa", category: "Bahasa", q: "22. Tugas proyek Bahasa Indonesia yang paling kamu harapkan adalah:", options: [{t:"A. Menganalisis isi wawancara atau rekaman berita lisan", type:"Menyimak"}, {t:"B. Menjadi pembawa acara (MC) atau tampil dalam wawancara", type:"Berbicara"}, {t:"C. Membedah isi buku resensi literatur tulisan", type:"Membaca"}, {t:"D. Menerbitkan buku antologi puisi/cerpen kelas", type:"Menulis"}] },
+            { bab: "Bab III: Minat Kemahiran Berbahasa", category: "Bahasa", q: "23. Saat guru menyampaikan materi Bahasa Indonesia, kamu merasa paling fokus ketika:", options: [{t:"A. Mendengarkan analisis struktur teks lisan dari guru", type:"Menyimak"}, {t:"B. Diberi kesempatan untuk menyampaikan pendapat langsung", type:"Berbicara"}, {t:"C. Diberi teks bacaan menarik untuk dianalisis sendiri", type:"Membaca"}, {t:"D. Mengembangkan kalimat tulisan secara kreatif di lembar kerja", type:"Menulis"}] },
+            { bab: "Bab III: Minat Kemahiran Berbahasa", category: "Bahasa", q: "24. Cara kamu mengekspresikan gagasan terbaikmu dalam Bahasa Indonesia:", options: [{t:"A. Menjadi pendengar kritis yang memahami maksud pesan", type:"Menyimak"}, {t:"B. Menyampaikan argumen secara lisan spontan", type:"Berbicara"}, {t:"C. Mengutip bacaan referensi ilmiah/sastra yang pernah dibaca", type:"Membaca"}, {t:"D. Merangkai kata-kata indah secara tertulis", type:"Menulis"}] },
+            { bab: "Bab III: Minat Kemahiran Berbahasa", category: "Bahasa", q: "25. Aktivitas literasi Bahasa Indonesia yang kamu gemari di perpustakaan/internet:", options: [{t:"A. Menyimak audiobook atau tayangan bedah buku visual-audio", type:"Menyimak"}, {t:"B. Mengikuti klub debat atau diskusi buku lisan", type:"Berbicara"}, {t:"C. Mengumpulkan dan membaca koleksi artikel/novel", type:"Membaca"}, {t:"D. Menulis blog, diary, atau draf cerita digital", type:"Menulis"}] },
+            { bab: "Bab III: Minat Kemahiran Berbahasa", category: "Bahasa", q: "26. Saat mempelajari materi teks argumentasi, kamu lebih menyukai:", options: [{t:"A. Menyaring fakta dari simakan debat politik/isu sosial", type:"Menyimak"}, {t:"B. Melakukan prapraktik debat langsung antar kelompok", type:"Berbicara"}, {t:"C. Menandai dan mengidentifikasi bagian ide pokok bacaan", type:"Membaca"}, {t:"D. Menyusun argumen tulisan lengkap dengan data pendukung", type:"Menulis"}] },
+            { bab: "Bab III: Minat Kemahiran Berbahasa", category: "Bahasa", q: "27. Tantangan Bahasa Indonesia yang paling membanggakan jika berhasil dicapai:", options: [{t:"A. Memahami pesan tersirat dari simakan tuturan kompleks", type:"Menyimak"}, {t:"B. Sukses berpidato dengan percaya diri tanpa teks di depan umum", type:"Berbicara"}, {t:"C. Menuntaskan membaca buku tebal dalam waktu singkat", type:"Membaca"}, {t:"D. Tulisan buatanmu dipublikasikan di media massa/mading", type:"Menulis"}] },
+            { bab: "Bab III: Minat Kemahiran Berbahasa", category: "Bahasa", q: "28. Dalam menganalisis puisi, kamu merasa paling dominan pada saat:", options: [{t:"A. Resapi musikalisasi dan intonasi pembacaan puisi lisan", type:"Menyimak"}, {t:"B. Declamasikan puisi dengan ekspresi dan vokal kuat", type:"Berbicara"}, {t:"C. Menganalisis diksi dan gaya bahasa tertulis puisi", type:"Membaca"}, {t:"D. Mengubah atau menulis ulang puisi kreasi pribadi", type:"Menulis"}] },
+            { bab: "Bab III: Minat Kemahiran Berbahasa", category: "Bahasa", q: "29. Media pembelajaran Bahasa Indonesia favoritmu:", options: [{t:"A. Rekaman podcast edukatif dan diskusi audio", type:"Menyimak"}, {t:"B. Forum diskusi kelas interaktif dan presentasi kelompok", type:"Berbicara"}, {t:"C. E-book, modul teks digital, dan ensiklopedia", type:"Membaca"}, {t:"D. Aplikasi penyunting tulisan dan platform penulisan kreatif", type:"Menulis"}] },
+            { bab: "Bab III: Minat Kemahiran Berbahasa", category: "Bahasa", q: "30. Peran ideal yang kamu inginkan dalam pementasan drama Bahasa Indonesia:", options: [{t:"A. Penata suara/musik yang mengamati keharmonisan dialog lisan", type:"Menyimak"}, {t:"B. Aktor utama yang mengucapkan dialog dengan vokal kuat", type:"Berbicara"}, {t:"C. Dramaturg yang menganalisis isi naskah tulisan drama", type:"Membaca"}, {t:"D. Penulis naskah skenario drama secara tertulis", type:"Menulis"}] }
+        ];
+
+        // STATE APLIKASI
+        let currentQuestionIdx = 0;
+        let studentProfile = { nama: "", kelas: "" };
+        let userAnswers = new Array(30).fill(null);
+
+        // INSTANCE CHART
+        let chartBab1Instance = null;
+        let chartBab2Instance = null;
+        let chartBab3Instance = null;
+
+        // MULAI ASESMEN
+        function startAssessment(e) {
+            e.preventDefault();
+            const nama = document.getElementById('input-nama').value.trim();
+            const kelas = document.getElementById('input-kelas').value;
+
+            if(!nama || !kelas) return;
+
+            studentProfile.nama = nama;
+            studentProfile.kelas = kelas;
+
+            document.getElementById('page-home').classList.add('hidden');
+            document.getElementById('page-quiz').classList.remove('hidden');
+
+            currentQuestionIdx = 0;
+            renderQuestion();
+        }
+
+        // RENDER SOAL
+        function renderQuestion() {
+            const q = questionsData[currentQuestionIdx];
+
+            document.getElementById('quiz-badge').innerText = q.bab;
+            document.getElementById('quiz-number-text').innerText = `Soal ${currentQuestionIdx + 1} dari 30`;
+            document.getElementById('quiz-question-text').innerText = q.q;
+
+            // Progress Bar
+            const progress = ((currentQuestionIdx + 1) / 30) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progress}%`;
+
+            // Render Options
+            const container = document.getElementById('quiz-options-container');
+            container.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const isSelected = userAnswers[currentQuestionIdx] === idx;
+                const card = document.createElement('div');
+                card.className = `option-card p-4 rounded-xl cursor-pointer flex items-center gap-3 ${isSelected ? 'selected' : ''}`;
+                card.onclick = () => selectOption(idx);
+
+                card.innerHTML = `
+                    <div class="w-6 h-6 rounded-full border border-white/30 flex items-center justify-center shrink-0 ${isSelected ? 'border-purple-400 bg-purple-500 text-white' : 'text-transparent'}">
+                        <i class="fa-solid fa-check text-xs"></i>
+                    </div>
+                    <span class="text-sm font-medium ${isSelected ? 'text-white' : 'text-slate-300'}">${opt.t}</span>
+                `;
+                container.appendChild(card);
+            });
+
+            // Navigasi State
+            document.getElementById('btn-prev').disabled = currentQuestionIdx === 0;
+            const btnNext = document.getElementById('btn-next');
+            btnNext.disabled = userAnswers[currentQuestionIdx] === null;
+
+            if (currentQuestionIdx === 29) {
+                btnNext.innerHTML = `<span>Selesai & Lihat Hasil</span> <i class="fa-solid fa-check-circle"></i>`;
+            } else {
+                btnNext.innerHTML = `<span>Selanjutnya</span> <i class="fa-solid fa-chevron-right"></i>`;
+            }
+        }
+
+        function selectOption(idx) {
+            userAnswers[currentQuestionIdx] = idx;
+            renderQuestion();
+        }
+
+        function navigateQuiz(dir) {
+            if (dir === 1 && userAnswers[currentQuestionIdx] === null) return;
+
+            currentQuestionIdx += dir;
+
+            if (currentQuestionIdx >= 30) {
+                processResults();
+            } else {
+                renderQuestion();
+            }
+        }
+
+        // PROSES HASIL & HASILKAN GRAFIK
+        function processResults() {
+            document.getElementById('page-quiz').classList.add('hidden');
+            document.getElementById('page-report').classList.remove('hidden');
+
+            document.getElementById('report-student-name').innerText = studentProfile.nama;
+            document.getElementById('report-student-class').innerText = `Tingkat / Kelas: ${studentProfile.kelas}`;
+
+            // 1. HITUNG SKOR BAB I
+            let skorEko = 0, skorSos = 0, skorBud = 0;
+            for(let i=0; i<4; i++) skorEko += questionsData[i].options[userAnswers[i]].v;
+            for(let i=4; i<7; i++) skorSos += questionsData[i].options[userAnswers[i]].v;
+            for(let i=7; i<10; i++) skorBud += questionsData[i].options[userAnswers[i]].v;
+
+            // Interpretasi Bab I
+            let interpEko = skorEko >= 10 ? "Sangat Memadai (Kategori Atas)" : (skorEko >= 7 ? "Cukup Memadai (Kategori Menengah)" : "Sangat Terbatas (Kategori Prasejahtera)");
+            let descEko = skorEko >= 10 ? "Siswa memiliki perangkat & akses internet mandiri yang sangat menunjang digitalisasi pembelajaran." : (skorEko >= 7 ? "Siswa memiliki fasilitas standar namun membutuhkan penyesuaian penggunaan kuota/perangkat." : "Siswa memerlukan bantuan akses fasilitas sekolah/keringanan berbasis digital.");
+
+            let interpSos = skorSos >= 8 ? "Suportif & Komunikatif" : (skorSos >= 5 ? "Suportif & Mandiri" : "Kurang Suportif / Individualis");
+            let descSos = skorSos >= 8 ? "Sangat terbuka berkolaborasi, aktif berdiskusi kelompok, dan mendapat dorongan keluarga penuh." : (skorSos >= 5 ? "Mampu bersosialisasi dengan baik namun cenderung mandiri saat memecahkan masalah." : "Membutuhkan dorongan interaksi sosial dan pendekatan perhatian dari guru pembimbing.");
+
+            let interpBud = skorBud >= 8 ? "Aktif Melestarikan Budaya Lokal" : (skorBud >= 5 ? "Mengenal & Menghargai Budaya Lokal" : "Kurang Mengenal / Kurang Terlibat");
+            let descBud = skorBud >= 8 ? "Sangat selaras dengan norma lokal, fasih bahasa daerah, dan aktif berpartisipasi dalam tradisi." : (skorBud >= 5 ? "Memahami serta menghargai norma kebiasaan setempat dengan toleransi baik." : "Perlu ditingkatkan wawasan kebudayaan lokalnya melalui proyek penguatan karakter.");
+
+            document.getElementById('interp-ekonomi').innerText = `${interpEko} (${skorEko}/12)`;
+            document.getElementById('desc-ekonomi').innerText = descEko;
+            document.getElementById('interp-sosial').innerText = `${interpSos} (${skorSos}/9)`;
+            document.getElementById('desc-sosial').innerText = descSos;
+            document.getElementById('interp-budaya').innerText = `${interpBud} (${skorBud}/9)`;
+            document.getElementById('desc-budaya').innerText = descBud;
+
+            // 2. HITUNG BAB II (VAK)
+            let vakCount = { V: 0, A: 0, K: 0 };
+            for(let i=10; i<20; i++) {
+                let t = questionsData[i].options[userAnswers[i]].type;
+                vakCount[t]++;
+            }
+
+            let domVAK = Object.keys(vakCount).reduce((a, b) => vakCount[a] > vakCount[b] ? a : b);
+            let vakTitle = domVAK === 'V' ? 'Visual (Penglihatan)' : (domVAK === 'A' ? 'Auditori (Pendengaran)' : 'Kinestetik (Gerak & Praktik)');
+            let vakStrategy = domVAK === 'V' 
+                ? 'Strategi Belajar: Gunakan peta konsep (mind map), warna stabilo saat membaca, video pembelajaran, dan infografis. Hindari tempat belajar yang berantakan.'
+                : (domVAK === 'A' 
+                    ? 'Strategi Belajar: Dengarkan penjelasan ceramah, gunakan rekaman suara, berdiskusi kelompok, atau membaca teks dengan bersuara pelan.'
+                    : 'Strategi Belajar: Belajar melalui praktikum/eksperimen, role-play simulasi, menggunakan benda konkret, dan berikan jeda bergerak di sela belajar.');
+
+            document.getElementById('vak-dominant-title').innerText = vakTitle;
+            document.getElementById('vak-strategy-text').innerText = vakStrategy;
+
+            // 3. HITUNG BAB III (BAHASA INDONESIA)
+            let bahasaCount = { Menyimak: 0, Berbicara: 0, Membaca: 0, Menulis: 0 };
+            for(let i=20; i<30; i++) {
+                let t = questionsData[i].options[userAnswers[i]].type;
+                bahasaCount[t]++;
+            }
+
+            let domBahasa = Object.keys(bahasaCount).reduce((a, b) => bahasaCount[a] > bahasaCount[b] ? a : b);
+            let bahasaRec = domBahasa === 'Menyimak'
+                ? 'Rekomendasi Aktivitas: Berikan media pembelajaran berbasis audio/podcast, tayangan apresiasi drama/puisi lisan, serta tugas merangkum isi ceramah/diskusi.'
+                : (domBahasa === 'Berbicara'
+                    ? 'Rekomendasi Aktivitas: Libatkan aktif dalam forum debat kelompok, presentasi proyek lisan, pementasan drama, serta pewawancara dalam tugas lapangan.'
+                    : (domBahasa === 'Membaca'
+                        ? 'Rekomendasi Aktivitas: Sediakan bahan bacaan sastra/artikel opini beragam, analisis struktur teks tertulis, serta tugas bedah buku/resensi.'
+                        : 'Rekomendasi Aktivitas: Rancang tugas penulisan esai opini, pembuatan antologi cerpen/puisi kreatif, penyusunan naskah drama, serta mading digital.'));
+
+            document.getElementById('bahasa-dominant-title').innerText = domBahasa;
+            document.getElementById('bahasa-recommendation-text').innerText = bahasaRec;
+
+            // RENDER GRAFIK CHART.JS
+            renderCharts(
+                { eko: (skorEko/12)*100, sos: (skorSos/9)*100, bud: (skorBud/9)*100 },
+                vakCount,
+                bahasaCount
+            );
+        }
+
+        // RENDER SEMUA DIAGRAM CHART.JS
+        function renderCharts(bab1Pct, vakData, bahasaData) {
+            // Memory Clean Up
+            if (chartBab1Instance) chartBab1Instance.destroy();
+            if (chartBab2Instance) chartBab2Instance.destroy();
+            if (chartBab3Instance) chartBab3Instance.destroy();
+
+            // CHART BAB I: BAR CHART
+            const ctx1 = document.getElementById('chart-bab1').getContext('2d');
+            chartBab1Instance = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['Ekonomi', 'Sosial', 'Budaya'],
+                    datasets: [{
+                        label: 'Persentase Kesiapan (%)',
+                        data: [Math.round(bab1Pct.eko), Math.round(bab1Pct.sos), Math.round(bab1Pct.bud)],
+                        backgroundColor: ['rgba(245, 158, 11, 0.7)', 'rgba(168, 85, 247, 0.7)', 'rgba(99, 102, 241, 0.7)'],
+                        borderColor: ['#f59e0b', '#a855f7', '#6366f1'],
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { ticks: { color: '#f8fafc' }, grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: { weight: 'bold', size: 12 },
+                            formatter: (val) => val + '%'
+                        }
+                    }
+                }
+            });
+
+            // CHART BAB II: PIE CHART (OFFSET EXPLOSIVE ON LARGEST)
+            const ctx2 = document.getElementById('chart-bab2').getContext('2d');
+            const vakValues = [vakData.V, vakData.A, vakData.K];
+            const maxVakIdx = vakValues.indexOf(Math.max(...vakValues));
+            const vakOffsets = [0, 0, 0];
+            vakOffsets[maxVakIdx] = 18; // Offset eksplosif pada potongan terbesar
+
+            chartBab2Instance = new Chart(ctx2, {
+                type: 'pie',
+                data: {
+                    labels: ['Visual', 'Auditori', 'Kinestetik'],
+                    datasets: [{
+                        data: vakValues,
+                        offset: vakOffsets,
+                        backgroundColor: ['rgba(245, 158, 11, 0.85)', 'rgba(168, 85, 247, 0.85)', 'rgba(99, 102, 241, 0.85)'],
+                        borderColor: '#0f172a',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#f8fafc', font: { size: 11 } } },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: { weight: 'bold', size: 12 },
+                            formatter: (value, ctx) => {
+                                let sum = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                                return sum > 0 ? Math.round((value / sum) * 100) + '%' : '0%';
+                            }
+                        }
+                    }
+                }
+            });
+
+            // CHART BAB III: PIE CHART (BAHASA INDONESIA)
+            const ctx3 = document.getElementById('chart-bab3').getContext('2d');
+            chartBab3Instance = new Chart(ctx3, {
+                type: 'pie',
+                data: {
+                    labels: ['Menyimak', 'Berbicara', 'Membaca', 'Menulis'],
+                    datasets: [{
+                        data: [bahasaData.Menyimak, bahasaData.Berbicara, bahasaData.Membaca, bahasaData.Menulis],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.85)',
+                            'rgba(16, 185, 129, 0.85)',
+                            'rgba(245, 158, 11, 0.85)',
+                            'rgba(236, 72, 153, 0.85)'
+                        ],
+                        borderColor: '#0f172a',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#f8fafc', font: { size: 11 } } },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: { weight: 'bold', size: 12 },
+                            formatter: (value, ctx) => {
+                                let sum = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                                return sum > 0 ? Math.round((value / sum) * 100) + '%' : '0%';
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // RESTART ASESMEN
+        function restartAssessment() {
+            userAnswers.fill(null);
+            document.getElementById('form-biodata').reset();
+
+            // Destroy Charts Memory
+            if (chartBab1Instance) chartBab1Instance.destroy();
+            if (chartBab2Instance) chartBab2Instance.destroy();
+            if (chartBab3Instance) chartBab3Instance.destroy();
+
+            document.getElementById('page-report').classList.add('hidden');
+            document.getElementById('page-home').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
